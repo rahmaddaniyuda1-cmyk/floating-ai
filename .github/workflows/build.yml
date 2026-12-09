@@ -20,23 +20,19 @@ jobs:
         distribution: 'zulu' 
         java-version: '17'
 
-    - name: Setup Android SDK
-      uses: android-actions/setup-android@v3
-
-    - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v3
-      with:
-        gradle-version: '8.5' # Kita pakai Gradle versi 8.5
-
     - name: Build with Gradle
       run: |
         cd project
-        # Kita pakai 'gradle' bawaan sistem, bukan './gradlew' punya kamu
-        gradle assembleDebug
+        # Cek apakah ada gradlew, kalau nggak ada pakai gradle bawaan server
+        if [ -f "gradlew" ]; then
+          chmod +x gradlew
+          ./gradlew assembleDebug
+        else
+          gradle assembleDebug
+        fi
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
-        # Mencari file apk di folder manapun
         path: "**/build/outputs/apk/debug/*.apk"
