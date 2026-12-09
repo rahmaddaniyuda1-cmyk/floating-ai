@@ -22,12 +22,26 @@ jobs:
 
     - name: Build with Gradle
       run: |
-        cd project
-        chmod +x gradlew || true
-        gradle build || ./gradlew build
+        # Mencari lokasi file gradlew secara otomatis
+        GRADLEW_PATH=$(find project -name "gradlew" -type f | head -n 1)
+        
+        if [ -z "$GRADLEW_PATH" ]; then
+          echo "Error: File gradlew tidak ditemukan di dalam zip!"
+          exit 1
+        fi
+        
+        # Pindah ke folder yang bener
+        PROJECT_DIR=$(dirname "$GRADLEW_PATH")
+        echo "Mulai build di folder: $PROJECT_DIR"
+        cd "$PROJECT_DIR"
+        
+        # Kasih izin dan build
+        chmod +x gradlew
+        ./gradlew assembleDebug
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
-        path: project/app/build/outputs/apk/debug/app-debug.apk
+        # Tanda **/ artinya nyari file .apk di folder manapun
+        path: "**/build/outputs/apk/debug/*.apk"
