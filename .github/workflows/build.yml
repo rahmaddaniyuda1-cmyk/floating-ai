@@ -22,12 +22,27 @@ jobs:
 
     - name: Build with Gradle
       run: |
-        cd project
-        # Cek apakah ada gradlew, kalau nggak ada pakai gradle bawaan server
+        # 1. Cari file build.gradle atau build.gradle.kts
+        BUILD_FILE=$(find project -name "build.gradle*" | head -n 1)
+        
+        # Kalau nggak ketemu, tampilkan isi foldernya buat kita intip
+        if [ -z "$BUILD_FILE" ]; then
+          echo "Error: File build.gradle tidak ditemukan! Ini isi foldernya:"
+          ls -R project
+          exit 1
+        fi
+        
+        # 2. Dapetin nama foldernya, terus masuk ke situ
+        PROJECT_DIR=$(dirname "$BUILD_FILE")
+        echo "Mulai build di folder: $PROJECT_DIR"
+        cd "$PROJECT_DIR"
+        
+        # 3. Jalanin build
         if [ -f "gradlew" ]; then
           chmod +x gradlew
           ./gradlew assembleDebug
         else
+          echo "File gradlew tidak ada, pakai gradle bawaan sistem..."
           gradle assembleDebug
         fi
 
